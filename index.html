@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCCBCE rankings</title>
+<meta name="claude:search" content="A phone app for a group Christmas bar crawl in Chicago: everyone signs in with a name and PIN and rates each stop on vibes, drinks and people with one to five taps, and a live leaderboard ranks the bars and names an overall winner and category winners. Deep green and cranberry with gold accents. Also: bar crawl scorecard, pub crawl voting, ranking app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--g:#12372A;--g2:#1C4A39;--cr:#A3172E;--go:#D9A441;--cm:#FBF3E4;--sand:#F0DFC0;--ink:#1C2B24;--mut:#5B5146}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--cm);color:var(--ink);font:16px/1.5 Figtree,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Abril Fatface',Georgia,serif;font-weight:400;margin:0;line-height:1.05}
+p{margin:0}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.in{max-width:760px;margin:auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--g);color:var(--cm);padding:28px 0 26px}
+header h1{font-size:clamp(36px,9vw,52px)}
+header p{color:#E9DCC2;margin-top:8px;font-size:17px}
+.note{margin-top:14px;font-size:15px;color:var(--go)}
+</style>
+<header><div class="in"><h1>CCCBCE rankings</h1><p>Rate every stop on vibes, drinks and people. Five is the top score.</p><p class="note" id="status">Connecting…</p></div></header>
+
+<style>
+.rate{background:var(--g2);color:var(--cm);padding:22px 0 26px}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.who p{font-weight:800;font-size:18px}
+.signin .st{font-weight:800;font-size:19px}.signin .hint{color:#E9DCC2;font-size:15px;margin:4px 0 10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px}
+.row2 input{min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid #3E6B58;background:#0E2C21;color:var(--cm);font-size:17px}
+.row2 button{min-height:48px;padding:0 16px;border-radius:12px;border:0;background:var(--go);color:var(--ink);font-weight:800;cursor:pointer}
+.err{color:#FFB3B3;font-size:15px;margin-top:8px;min-height:20px}
+.link{background:none;border:0;color:var(--go);font-weight:600;text-decoration:underline;min-height:44px;cursor:pointer}
+.host{margin-top:10px;color:#E9DCC2}.host summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px}
+.guest{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.guest label{font-size:15px;color:#E9DCC2}
+.guest input{flex:1 1 200px;min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid #3E6B58;background:#0E2C21;color:var(--cm);font-size:17px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 6px;scroll-snap-type:x mandatory}
+.chips button{flex:none;scroll-snap-align:start;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid #3E6B58;background:transparent;color:var(--cm);font-weight:600;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:var(--ink)}
+.chips b{font-weight:800;margin-right:6px}
+.stopname{font-family:'Abril Fatface',Georgia,serif;font-size:clamp(28px,7vw,38px);margin:10px 0 4px}
+.cats{display:grid;gap:14px;margin-top:12px}
+.cat p{font-weight:800;font-size:17px;margin-bottom:6px}
+.dots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.dots button{min-height:52px;border-radius:14px;border:2px solid #3E6B58;background:#0E2C21;color:var(--cm);font-size:20px;font-weight:800;cursor:pointer;transition:background .15s}
+.dots button.on{background:var(--go);border-color:var(--go);color:var(--ink)}
+.dots button:disabled{opacity:.45;cursor:default}
+.saved{margin-top:14px;font-size:15px;color:#E9DCC2;min-height:22px}
+</style>
+<section class="rate"><div class="in">
+<form class="signin" id="signin" hidden><p class="st">Sign in to rate</p><p class="hint">New here? Pick your name and any 4-digit PIN. Use the same PIN all night.</p>
+<div class="row2"><input id="name" autocomplete="nickname" placeholder="Your name" maxlength="24" aria-label="Your name"><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="PIN" aria-label="4-digit PIN"><button type="submit" id="go">Sign in</button></div><p class="err" id="err" aria-live="polite"></p></form>
+<div class="who" id="whobar" hidden><p id="me"></p><button type="button" id="out" class="link">Sign out</button></div>
+<details class="host" id="host" hidden><summary>Host tools</summary><div class="guest"><label for="apin">Host PIN</label><input id="apin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Host PIN"></div>
+<div class="guest"><label for="guest">Rating for someone else?</label><input id="guest" list="names" autocomplete="off" placeholder="Their name, or leave blank for you" maxlength="24"><datalist id="names"></datalist></div></details>
+<div class="chips" id="chips" role="group" aria-label="Pick a stop"></div>
+<p class="stopname" id="stopname"></p>
+<div class="cats" id="cats"></div>
+<p class="saved" id="saved" aria-live="polite"></p>
+</div></section>
+
+<style>
+.board{padding:28px 0 10px}
+.board h2{font-size:clamp(30px,7vw,40px);color:var(--cr)}
+.sub{color:var(--mut);margin-top:4px}
+.win{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--g);color:var(--cm);border-radius:18px;padding:18px 20px;margin-top:16px}
+.win svg{flex:none}.win .lbl{color:var(--go);font-weight:800;font-size:14px}.win .wn{font-family:'Abril Fatface',Georgia,serif;font-size:clamp(28px,7vw,36px);line-height:1.1}.win .ws{color:#E9DCC2;font-size:15px;margin-top:4px}
+.champs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 6px}
+.champ{background:var(--sand);border-radius:14px;padding:12px}
+.champ p:first-child{font-size:14px;color:var(--mut);font-weight:600}
+.champ p:last-child{font-weight:800;font-size:17px;line-height:1.2;margin-top:2px}
+ol.rank{list-style:none;margin:16px 0 0;padding:0}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-top:1px solid #E2D2B4}
+.pos{width:44px;height:44px;border-radius:50%;background:var(--g);color:var(--cm);display:grid;place-items:center;font-weight:800;font-size:18px}
+.row.top .pos{background:var(--go);color:var(--ink)}
+.nm{font-weight:800;font-size:18px;line-height:1.2}
+.bar{height:10px;background:#E8D9BC;border-radius:5px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cr);border-radius:5px}
+.row.top .bar i{background:var(--go)}
+.det{font-size:14px;color:var(--mut);margin-top:6px}
+.tot{font-family:'Abril Fatface',Georgia,serif;font-size:30px;color:var(--g);text-align:right;line-height:1}
+.tot small{display:block;font-family:Figtree,Arial,sans-serif;font-size:13px;color:var(--mut);margin-top:4px}
+.empty{color:var(--mut);padding:14px 0;border-top:1px solid #E2D2B4}
+</style>
+<section class="board"><div class="in">
+<h2 id="lead">Leaderboard</h2>
+<p class="sub">Each stop’s average score, out of 15. It updates live as people rate.</p>
+<div class="win" id="win" hidden><svg width="56" height="48" viewBox="0 0 56 48" aria-hidden="true"><path d="M4 14l12 10L28 4l12 20 12-10-6 30H10Z" fill="#D9A441"/><rect x="10" y="40" width="36" height="6" rx="2" fill="#D9A441"/></svg><div><p class="lbl">Overall winner so far</p><p class="wn" id="wname"></p><p class="ws" id="wsub"></p></div></div>
+<div class="champs" id="champs"></div>
+<ol class="rank" id="rank"></ol>
+</div></section>
+
+<style>
+footer{background:var(--g);color:#E9DCC2;padding:22px 0 30px;margin-top:24px;font-size:15px}
+footer b{color:var(--cm)}
+</style>
+<footer><div class="in"><p id="raters">No ratings yet.</p></div></footer>
+
+<script>{
+const STOPS=[["st","Streeter’s",1005],["kin","Kincade’s",1090],["elf","Elf’d Up",1145],["cc","Christmas Club",1195],["red","Redhead",1275],["bm","Butch McGuire’s",1350],["bal","Bally’s",1425]];
+const CATS=[["vibes","Vibes"],["drinks","Drinks"],["people","People"]];
+const $=id=>document.getElementById(id);
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+const nowMin=(()=>{const d=new Date();let m=d.getHours()*60+d.getMinutes();if(m<300)m+=1440;return m})();
+let cur=STOPS[0][0];for(const s of STOPS)if(nowMin>=s[2]-10)cur=s[0];
+let me={name:store.get('cccbce-name'),pin:store.get('cccbce-pin'),key:''},adminPin=store.get('cccbce-admin'),guest='';
+const entries=new Map();let loaded=false,local=new Map(),busy=Promise.resolve();
+$('apin').value=adminPin;
+const target=()=>guest&&adminPin?slug(guest):me.key;
+
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error||'Something went wrong.'),{status:r.status});return j}
+
+function showAuth(){const on=!!me.key;$('signin').hidden=on;$('whobar').hidden=!on;$('host').hidden=!on;if(on)$('me').textContent='Signed in as '+me.name;else{$('name').value=me.name||''}drawRate()}
+async function signIn(name,pin,quiet){
+  try{const j=await api('/api/login',{name,pin});me={name:j.name,pin,key:j.key};store.set('cccbce-name',j.name);store.set('cccbce-pin',pin);$('err').textContent='';showAuth();if(j.created)$('saved').textContent='Welcome, '+j.name+'. Your PIN is saved on this phone.'}
+  catch(e){if(!quiet)$('err').textContent=e.message;me.key='';showAuth()}}
+$('signin').addEventListener('submit',e=>{e.preventDefault();$('err').textContent='Signing in…';signIn($('name').value,$('pin').value.trim())});
+$('out').addEventListener('click',()=>{me={name:'',pin:'',key:''};store.set('cccbce-pin','');store.set('cccbce-name','');$('pin').value='';guest='';$('guest').value='';showAuth()});
+$('apin').addEventListener('input',()=>{adminPin=$('apin').value.trim();store.set('cccbce-admin',adminPin);drawRate()});
+$('guest').addEventListener('input',()=>{guest=$('guest').value.trim();$('saved').textContent=guest&&slug(guest)?(adminPin?'Ratings now go to '+guest+'.':'Enter the host PIN first.'):'';drawRate()});
+
+function stopsOf(key){const e=entries.get(key);return e&&e.stops&&typeof e.stops==='object'?e.stops:{}}
+function drawChips(){$('chips').innerHTML=STOPS.map((s,i)=>`<button type="button" data-s="${s[0]}" aria-pressed="${s[0]===cur}"><b>${i+1}</b>${s[1]}</button>`).join('')}
+function drawRate(){
+  $('stopname').textContent=STOPS.find(s=>s[0]===cur)[1];
+  const k=target(),m=(k&&stopsOf(k)[cur])||{},off=!loaded||!k;
+  $('cats').innerHTML=CATS.map(([c,l])=>`<div class="cat"><p>${l}</p><div class="dots" role="group" aria-label="${l}">${[1,2,3,4,5].map(n=>`<button type="button" data-c="${c}" data-n="${n}" class="${m[c]===n?'on':''}" aria-pressed="${m[c]===n}" ${off?'disabled':''}>${n}</button>`).join('')}</div></div>`).join('');
+}
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const ok=v=>typeof v==='number'&&v>=1&&v<=5;
+function drawBoard(){
+  const all=[...entries.values()];
+  const rows=STOPS.map(([id,name])=>{const rs=all.map(e=>(e.stops||{})[id]).filter(x=>x&&typeof x==='object');
+    const c={};for(const[k]of CATS)c[k]=avg(rs.map(x=>x[k]).filter(ok));
+    const tot=CATS.every(([k])=>c[k]!==null)?c.vibes+c.drinks+c.people:null;
+    return {id,name,c,tot,n:rs.filter(x=>CATS.some(([k])=>ok(x[k]))).length}});
+  const ranked=rows.filter(r=>r.tot!==null).sort((a,b)=>b.tot-a.tot||b.n-a.n),rest=rows.filter(r=>r.tot===null);
+  const rk=$('rank');rk.textContent='';
+  ranked.forEach((r,i)=>{const li=document.createElement('li');li.className='row'+(i===0?' top':'');
+    li.innerHTML=`<span class="pos">${i===0?'♛':i+1}</span><div><p class="nm"></p><div class="bar"><i style="width:${(r.tot/15*100).toFixed(1)}%"></i></div><p class="det">Vibes ${r.c.vibes.toFixed(1)} · Drinks ${r.c.drinks.toFixed(1)} · People ${r.c.people.toFixed(1)}</p></div><p class="tot">${r.tot.toFixed(1)}<small>${r.n} ${r.n===1?'rating':'ratings'}</small></p>`;
+    li.querySelector('.nm').textContent=r.name;if(i===0)li.querySelector('.pos').setAttribute('aria-label','First place');rk.appendChild(li)});
+  if(rest.length){const li=document.createElement('li');li.className='empty';li.textContent='Not rated yet: '+rest.map(r=>r.name).join(', ');rk.appendChild(li)}
+  const w=ranked[0];$('win').hidden=!w;
+  if(w){const tie=ranked[1]&&Math.abs(ranked[1].tot-w.tot)<0.05;$('wname').textContent=tie?w.name+' and '+ranked[1].name:w.name;
+    $('wsub').textContent=(tie?'Tied at ':'')+w.tot.toFixed(1)+' out of 15 from '+w.n+' '+(w.n===1?'rating':'ratings')+(rest.length?'. '+rest.length+' '+(rest.length===1?'stop':'stops')+' still to rate.':'. Every stop rated.');
+    $('win').querySelector('.lbl').textContent=rest.length?'Overall winner so far':'Overall winner'}
+  $('champs').innerHTML='';
+  for(const[k,l]of CATS){const best=rows.filter(r=>r.c[k]!==null).sort((a,b)=>b.c[k]-a.c[k])[0];
+    const d=document.createElement('div');d.className='champ';d.innerHTML=`<p>Best ${l.toLowerCase()}</p><p></p>`;d.lastChild.textContent=best?best.name:'—';$('champs').appendChild(d)}
+  const ppl=all.map(e=>({name:String(e.name||'Someone'),n:STOPS.filter(s=>{const x=(e.stops||{})[s[0]];return x&&CATS.some(([k])=>ok(x[k]))}).length})).filter(p=>p.n).sort((a,b)=>b.n-a.n);
+  $('raters').textContent='';
+  if(!ppl.length)$('raters').textContent='No ratings yet.';
+  else{const b=document.createElement('b');b.textContent='Who’s rated: ';$('raters').append(b,ppl.map(p=>`${p.name} (${p.n}/${STOPS.length})`).join(', '))}
+  $('names').innerHTML='';for(const e of all){const o=document.createElement('option');o.value=String(e.name||'');$('names').appendChild(o)}
+}
+
+async function refresh(){
+  try{const j=await api('/api/scores');entries.clear();for(const e of j.scores||[])if(e&&e.key)entries.set(e.key,e);
+    for(const[k,v]of local){const e=entries.get(k)||{key:k,name:v.name,stops:{}};e.stops={...(e.stops||{})};for(const[s,x]of Object.entries(v.stops))e.stops[s]={...(e.stops[s]||{}),...x};entries.set(k,e)}
+    loaded=true;$('status').textContent=me.key?'Live. Tap a number to rate.':'Live. Sign in below to rate.';drawRate();drawBoard()}
+  catch(e){$('status').textContent=e.status===503?'The scoreboard database isn’t connected yet.':loaded?'Can’t refresh right now. Scores may be out of date.':'Can’t reach the scoreboard. Check your connection.'}
+}
+
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.s;drawChips();drawRate();$('saved').textContent=''});
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('#chips')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const i=STOPS.findIndex(s=>s[0]===cur),j=Math.max(0,Math.min(STOPS.length-1,i+(e.key==='ArrowRight'?1:-1)));cur=STOPS[j][0];drawChips();drawRate();document.querySelector(`#chips [data-s="${cur}"]`).focus()}});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=target();if(!k)return;
+  const stop=cur,cat=b.dataset.c,value=+b.dataset.n,forName=guest&&adminPin?guest:'',who=forName||me.name;
+  const e2=entries.get(k)||{key:k,name:who,stops:{}};e2.stops={...(e2.stops||{}),[stop]:{...((e2.stops||{})[stop]||{}),[cat]:value}};entries.set(k,e2);
+  const lv=local.get(k)||{name:who,stops:{}};lv.stops[stop]={...(lv.stops[stop]||{}),[cat]:value};local.set(k,lv);
+  drawRate();drawBoard();$('saved').textContent='Saving…';
+  busy=busy.then(async()=>{try{await api('/api/scores',{name:me.name,pin:me.pin,stop,cat,value,forName,adminPin});
+      const l=local.get(k);if(l&&l.stops[stop]&&l.stops[stop][cat]===value){delete l.stops[stop][cat];if(!Object.keys(l.stops[stop]).length)delete l.stops[stop];if(!Object.keys(l.stops).length)local.delete(k)}
+      $('saved').textContent='Saved for '+(forName||'you')+'.'}
+    catch(err){$('saved').textContent=err.message||'Couldn’t save. Tap again in a moment.';const l=local.get(k);if(l&&l.stops[stop]&&l.stops[stop][cat]===value){delete l.stops[stop][cat];if(!Object.keys(l.stops[stop]).length)delete l.stops[stop]}refresh();if(err.status===401){me.key='';showAuth()}}})});
+
+drawChips();showAuth();drawBoard();
+if(me.name&&me.pin)signIn(me.name,me.pin,true);
+refresh();setInterval(()=>{if(!document.hidden)refresh()},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+addEventListener('claude:export',e=>e.detail.setRows('#rank',[...entries.values()].flatMap(d=>Object.entries(d.stops||{}).map(([s,x])=>({Stop:(STOPS.find(q=>q[0]===s)||[,''])[1],Name:String(d.name||''),Vibes:x.vibes??'',Drinks:x.drinks??'',People:x.people??''})))));
+}</script>
+
+</body></html>
